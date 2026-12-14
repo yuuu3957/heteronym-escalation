@@ -12,12 +12,17 @@
 S3-free is the same pipeline without the candidate list (ablation).
 
 Candidates are the Sudachi dictionary readings of the word, proper-noun entries
-excluded, in standard hiragana spelling.
+excluded, in standard hiragana spelling.  They are shown in a per-item shuffled
+order (seeded by the item id) because LLMs tend to prefer the first option: in
+a 10-item pilot with alphabetical order, the first candidate (きょう) was chosen
+for all five こんにち items.  The shown order is stored with each prediction so
+position effects can be analysed.
 """
 
 from __future__ import annotations
 
 import json
+import random
 from functools import lru_cache
 from pathlib import Path
 
@@ -55,6 +60,13 @@ def _dic():
     return Dictionary()
 
 
+def candidate_order(word: str, item_id: str) -> list[str]:
+    """Candidates in a deterministic, item-specific random order (seed 42)."""
+    order = list(candidates(word))
+    random.Random(f"42:{item_id}").shuffle(order)
+    return order
+
+
 def triggers(text: str, pieces) -> list[tuple[int, int]]:
     """Spans of kanji pieces whose text is in the inventory."""
     inv = inventory()
@@ -65,10 +77,11 @@ def mark(text: str, start: int, end: int) -> str:
     return text[:start] + "【" + text[start:end] + "】" + text[end:]
 
 
-def user_prompt(text: str, start: int, end: int, with_candidates: bool) -> str:
+def user_prompt(text: str, start: int, end: int, order: list[str] | None = None) -> str:
+    """Prompt for one target word; `order` lists the candidates to show (None = S3-free)."""
     msg = f"Sentence: {mark(text, start, end)}\nTarget word: {text[start:end]}"
-    if with_candidates:
-        msg += "\nCandidate readings: " + ", ".join(candidates(text[start:end]))
+    if order is not None:
+        msg += "\nCandidate readings: " + ", ".join(order)
     return msg
 
 

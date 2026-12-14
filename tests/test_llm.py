@@ -79,8 +79,17 @@ HITOKE = {"id": "A2", "word": "人気", "text": "夜の公園は人気がない"
 
 
 def test_s3_prompt_marks_target_and_lists_candidates():
-    p = s3_select.user_prompt(HITOKE["text"], 5, 7, with_candidates=True)
+    order = s3_select.candidate_order("人気", "A2")
+    p = s3_select.user_prompt(HITOKE["text"], 5, 7, order)
     assert "【人気】" in p and "ひとけ" in p and "にんき" in p
+    assert "Candidate" not in s3_select.user_prompt(HITOKE["text"], 5, 7, None)
+
+
+def test_candidate_order_is_deterministic_and_item_specific():
+    a = s3_select.candidate_order("上手", "A1")
+    assert a == s3_select.candidate_order("上手", "A1")
+    assert sorted(a) == sorted(s3_select.candidates("上手"))
+    assert any(s3_select.candidate_order("上手", f"A{i}") != a for i in range(2, 10))
 
 
 def test_s3_uses_llm_answer_when_valid(tmp_path):

@@ -62,15 +62,17 @@ def run_s3(items, llm, with_candidates=True):
             yield make_record(it, base, "not_triggered" if base else "align_fail", tokens=toks, **info)
             continue
         cands = s3_select.candidates(text[start:end])
+        order = s3_select.candidate_order(text[start:end], it["id"]) if with_candidates else None
         try:
-            entry = llm.ask(system, s3_select.user_prompt(text, start, end, with_candidates))
+            entry = llm.ask(system, s3_select.user_prompt(text, start, end, order))
         except (CacheMiss, BudgetExceeded):
             yield make_record(it, None, "not_run", **info)
             continue
         meta = {"cache_key": entry["key"], "usage": entry["usage"], "latency_s": entry["latency_s"],
                 "llm_answer": entry["text"]}
         if with_candidates:
-            meta["candidates"] = list(cands)
+            meta["candidates_shown"] = order
+            meta["gold_position"] = order.index(it["gold_kana"]) if it["gold_kana"] in order else None
         ans = s3_select.parse(entry["text"])
         ans = to_hiragana(ans) if ans else None
         if ans is None:
