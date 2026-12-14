@@ -9,6 +9,10 @@ different set of heteronyms?"
   acc_items      accuracy over all Set A items (stratified sample)
   acc_majority   accuracy on items whose gold is the word's most frequent reading in dev
   acc_minority   accuracy on all other items
+  acc_min_A      minority items whose reading is context-determinable (type A,
+                 see src/reading_types.py and data/processed/reading_types.csv)
+  acc_min_B      minority items whose reading shares a meaning with the majority
+                 reading (type B)
   acc_natural    per-word accuracy re-weighted by dev reading frequencies, then
                  averaged over words: an estimate of accuracy on running text
   align_fail     share of items where the method produced no reading for the span
@@ -39,6 +43,13 @@ def load_items():
         return [json.loads(line) for line in f]
 
 
+def load_types():
+    import csv
+
+    with Path("data/processed/reading_types.csv").open(encoding="utf-8") as f:
+        return {(r["word"], r["minority_reading"]): r["type"] for r in csv.DictReader(f)}
+
+
 def load_preds(method):
     with (PRED_DIR / f"{method}.jsonl").open(encoding="utf-8") as f:
         return {d["id"]: d for d in map(json.loads, f)}
@@ -57,14 +68,16 @@ def _weights(items, inv):
     return w
 
 
-def word_stats(correct, fail, items, cell_w):
+def word_stats(correct, fail, items, cell_w, types):
     """Per-word sufficient statistics: counts for item-level metrics + natural accuracy."""
     stats = {}
     cell_acc = defaultdict(list)
     for c, f, it in zip(correct, fail, items):
-        s = stats.setdefault(it["word"], np.zeros(7))
+        s = stats.setdefault(it["word"], np.zeros(11))
         maj = it["is_majority"]
-        s += [1, c, maj, c and maj, (not maj), c and not maj, f]
+        t = None if maj else types[(it["word"], it["gold_kana"])]
+        s += [1, c, maj, c and maj, (not maj), c and not maj, f,
+              t == "A", c and t == "A", t == "B", c and t == "B"]
         cell_acc[(it["word"], it["gold"])].append(c)
     nat = defaultdict(float)
     for (word, r), cs in cell_acc.items():
@@ -81,6 +94,8 @@ def metrics_from(S, N):
         "acc_items": t[1] / t[0],
         "acc_majority": t[3] / t[2],
         "acc_minority": t[5] / t[4],
+        "acc_min_A": t[8] / t[7] if t[7] else float("nan"),
+        "acc_min_B": t[10] / t[9] if t[9] else float("nan"),
         "acc_natural": N.mean(),
         "align_fail": t[6] / t[0],
     }
@@ -91,7 +106,7 @@ def evaluate(method, items, inv, lenient=False):
     key = "correct_lenient" if lenient else "correct"
     correct = np.array([bool(preds[it["id"]][key]) for it in items])
     fail = np.array([preds[it["id"]]["pred"] is None for it in items])
-    _, S, N = word_stats(correct, fail, items, _weights(items, inv))
+    _, S, N = word_stats(correct, fail, items, _weights(items, inv), load_types())
     point = metrics_from(S, N)
 
     rng = np.random.default_rng(SEED)
@@ -101,7 +116,8 @@ def evaluate(method, items, inv, lenient=False):
         for k, v in metrics_from(S[idx], N[idx]).items():
             boot[k].append(v)
     return {
-        k: {"point": float(point[k]), "ci95": [float(np.percentile(boot[k], 2.5)), float(np.percentile(boot[k], 97.5))]}
+        k: {"point": float(point[k]),
+            "ci95": [float(np.nanpercentile(boot[k], 2.5)), float(np.nanpercentile(boot[k], 97.5))]}
         for k in point
     }
 
@@ -117,7 +133,7 @@ def main():
     Path("results").mkdir(exist_ok=True)
     Path("results/metrics.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 
-    cols = ["acc_items", "acc_majority", "acc_minority", "acc_natural", "align_fail"]
+    cols = ["acc_items", "acc_majority", "acc_minority", "acc_min_A", "acc_min_B", "acc_natural", "align_fail"]
     out = []
     for mode, title in [("strict", "Strict (standard kana spelling) — primary"),
                         ("lenient", "Lenient (long-vowel spelling ignored)")]:
