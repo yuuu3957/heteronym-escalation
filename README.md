@@ -37,7 +37,8 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 | 6. 評分（含 95% 信賴區間） | `python -m src.evaluate` | `results/metrics.json`、`results/table_accuracy.md` |
 | 7. S2：每句交給 LLM（讀快取，不花錢） | `python -m src.run_llm s2` | `results/predictions/s2_llm_full.jsonl` |
 | 8. 少見讀音分類（A：看上下文可判斷／B：意思相同，依 JMdict） | `python -m src.reading_types` | `data/processed/reading_types.csv` |
-| 9. S3、成本分析、圖表 | 待補 | 待補 |
+| 9. S3：只在同形異音字時呼叫 LLM（附候選讀音）；S3-free：不給候選 | `python -m src.run_llm s3`、`python -m src.run_llm s3free` | `results/predictions/s3_select.jsonl`、`s3_free.jsonl` |
+| 10. 成本分析、圖表 | 待補 | 待補 |
 
 `data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
@@ -62,6 +63,8 @@ OPENAI_MODEL=gpt-4.1-mini
 ```bash
 python -m src.run_llm s2 --live --limit 10   # 先試跑 10 題，結果在 results/pilot/
 python -m src.run_llm s2 --live              # 全部 455 題，預設最多 600 次呼叫
+python -m src.run_llm s3 --live
+python -m src.run_llm s3free --live
 ```
 
 模型使用 `temperature=0`，每筆回應都記錄模型版本、token 用量與日期。
