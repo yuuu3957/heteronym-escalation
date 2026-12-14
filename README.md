@@ -35,7 +35,8 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 | 4. 建立實驗資料（只用 test） | `python -m src.build_datasets` | `data/processed/set_a.jsonl`、`set_b.jsonl` |
 | 5. 傳統工具基準（S0 Sudachi、S1 pyopenjtalk） | `python -m src.run_tools` | `results/predictions/s0_sudachi.jsonl`、`s1_openjtalk.jsonl` |
 | 6. 評分（含 95% 信賴區間） | `python -m src.evaluate` | `results/metrics.json`、`results/table_accuracy.md` |
-| 7. LLM 方法（S2、S3）、成本分析、圖表 | 待補 | 待補 |
+| 7. S2：每句交給 LLM（讀快取，不花錢） | `python -m src.run_llm s2` | `results/predictions/s2_llm_full.jsonl` |
+| 8. S3、成本分析、圖表 | 待補 | 待補 |
 
 `data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
@@ -45,6 +46,24 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 |---|---|---|
 | `set_a.jsonl` | 455 題，涵蓋 40 個同形異音字，每種讀音最多 5 句 | 量讀音正確率 |
 | `set_b.jsonl` | 2,000 句隨機抽樣的一般句子 | 量觸發率與 token 成本 |
+
+## LLM 實驗與 API 費用
+
+LLM 的回應存放在 `results/llm_cache/`，並放進 repo。**不加 `--live` 時只讀快取，不會呼叫 API、不花錢**，沒有 API 金鑰也能重現所有數字。
+
+自己重新呼叫 API 時，在專案根目錄建立 `.env`（已列在 `.gitignore`，不會被 commit）：
+
+```
+OPENAI_API_KEY=你的金鑰
+OPENAI_MODEL=gpt-4.1-mini
+```
+
+```bash
+python -m src.run_llm s2 --live --limit 10   # 先試跑 10 題，結果在 results/pilot/
+python -m src.run_llm s2 --live              # 全部 455 題，預設最多 600 次呼叫
+```
+
+模型使用 `temperature=0`，每筆回應都記錄模型版本、token 用量與日期。
 
 ## 隨機種子
 
