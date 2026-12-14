@@ -5,11 +5,11 @@
 \paragraph{Japanese reading disambiguation.}
 Predicting the reading of heteronyms has been studied mainly for text-to-speech and screen readers.
 \citet{nishiyama2018dataset} propose a method to construct reading-disambiguated datasets, \citet{zhang2023pronunciation} release single-kanji pronunciation data with a logistic-regression baseline, and \citet{sato2022building} build large furigana-annotated corpora from library records and braille transcriptions and fine-tune BERT on 93 heteronyms.
-We use the Aozora Bunko corpus released alongside the last line of work \citep{ndl2021corpus}, but instead of training a model we study how existing tools and an LLM should be combined.
+We use the Aozora Bunko corpus released by the same group\citep{ndl2021corpus}, but instead of training a model we study how existing tools and an LLM should be combined.
 
 \paragraph{LLMs and kanji reading.}
 YOMI-Bench \citep{mibayashi2026yomibench} finds that even Japanese-specific LLMs perform poorly on kanji reading, and \citet{koriyama2026benchmarking} benchmarks more than 30 LLMs against morphological analyzers on 3,000 annotated sentences.
-These studies report how accurately models read; they do not consider the cost of using an LLM inside an application, nor whether the reading can be determined from the text at all.
+These studies report how accurately models read; to our knowledge, they do not consider the cost of using an LLM inside an application, nor whether the reading can be determined from the text at all.
 \citet{ehara2025grade} address deployment for language education by running reading estimation entirely in the browser; we instead ask when a paid cloud LLM is worth calling.
 
 \paragraph{Cost-aware LLM use.}

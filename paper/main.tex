@@ -1,13 +1,10 @@
 % Compile with XeLaTeX (needed for Japanese text):  latexmk -xelatex main.tex
 % On Overleaf: Menu -> Compiler -> XeLaTeX.
 \documentclass{article}
-\usepackage{iftex}
-\ifXeTeX\else
-  \errmessage{This paper must be compiled with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)}
-\fi
 \usepackage{arxiv}
 
 \usepackage{xeCJK}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
 \setCJKmainfont{IPAexMincho}      % ships with TeX Live (ipaex package)
 \setCJKsansfont{IPAexGothic}
 \usepackage{url}
@@ -22,8 +19,9 @@
 \title{When Is an LLM Worth Calling? Selective Escalation for Japanese Heteronym Readings in Furigana Annotation}
 
 \author{
-  賴姵妤 \\
-  \textcolor{red}{[Department, University --- to be filled in]}\\
+  Pei-Yu Lai\\
+  Department of Computer Science and Information Engineering\\
+  National Central University, Taoyuan, Taiwan\\
   \texttt{winnie13957@gmail.com}
 }
 
