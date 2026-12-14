@@ -1,0 +1,68 @@
+"""Run an LLM method on Set A.
+
+  python -m src.run_llm s2              # read cached responses only (no API calls, no cost)
+  python -m src.run_llm s2 --live --limit 10     # call the API for the first 10 items
+  python -m src.run_llm s2 --live --max-calls 600 # full run with a hard cap on API calls
+
+Output: results/predictions/<method>.jsonl (same format as run_tools) with
+status "ok" | "align_fail" | "bad_json" | "not_run".
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+from src.align import kanji_pieces, span_reading
+from src.llm import s2_full
+from src.llm.client import BudgetExceeded, CachedLLM, CacheMiss
+from src.normalize import canonical
+from src.run_tools import load_set_a
+
+OUT = Path("results/predictions")
+METHOD_NAMES = {"s2": "s2_llm_full"}
+
+
+def run_s2(items, llm):
+    for it in items:
+        try:
+            entry = llm.ask(s2_full.SYSTEM, s2_full.user_prompt(it["text"]))
+        except (CacheMiss, BudgetExceeded):
+            yield {"id": it["id"], "pred": None, "status": "not_run"}
+            continue
+        toks = s2_full.parse(entry["text"])
+        if toks is None:
+            yield {"id": it["id"], "pred": None, "status": "bad_json"}
+            continue
+        r = span_reading(kanji_pieces(it["text"], toks), it["start"], it["end"])
+        yield {"id": it["id"], "pred": canonical(r) if r else None, "status": "ok" if r else "align_fail"}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("method", choices=sorted(METHOD_NAMES))
+    ap.add_argument("--live", action="store_true", help="allow real API calls (costs money)")
+    ap.add_argument("--limit", type=int, default=0, help="only the first N items")
+    ap.add_argument("--max-calls", type=int, default=600, help="hard cap on real API calls")
+    args = ap.parse_args(argv)
+
+    name = METHOD_NAMES[args.method]
+    items = load_set_a()
+    if args.limit:
+        items = items[: args.limit]
+    llm = CachedLLM(name, live=args.live, max_calls=args.max_calls)
+    recs = list(run_s2(items, llm))
+
+    # pilot runs (--limit) go to results/pilot/ so they never mix with full results
+    out_dir = Path("results/pilot") if args.limit else OUT
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with (out_dir / f"{name}.jsonl").open("w", encoding="utf-8") as f:
+        for r in recs:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    n_run = sum(r["status"] != "not_run" for r in recs)
+    print(f"{name}: {n_run}/{len(recs)} items answered, {llm.calls} new API calls")
+    if n_run < len(recs):
+        print("Some items were not run (no cached response). Use --live to call the API.")
+
+
+if __name__ == "__main__":
+    main()
