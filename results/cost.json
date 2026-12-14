@@ -1,0 +1,102 @@
+{
+ "n_sentences": 2000,
+ "n_kanji_pieces": 12558,
+ "s3_calls": 152,
+ "s3_sentences_with_trigger": 143,
+ "trigger_rate_sentences": 0.0715,
+ "trigger_rate_pieces": 0.012103838190794712,
+ "top_triggered_words": [
+  [
+   "今日",
+   15
+  ],
+  [
+   "一度",
+   11
+  ],
+  [
+   "一時",
+   4
+  ],
+  [
+   "何処",
+   4
+  ],
+  [
+   "上方",
+   4
+  ],
+  [
+   "博士",
+   4
+  ],
+  [
+   "工場",
+   4
+  ],
+  [
+   "金色",
+   3
+  ],
+  [
+   "夕飯",
+   3
+  ],
+  [
+   "祖父",
+   3
+  ],
+  [
+   "彼奴",
+   2
+  ],
+  [
+   "尾行",
+   2
+  ],
+  [
+   "半月",
+   2
+  ],
+  [
+   "心中",
+   2
+  ],
+  [
+   "昨日",
+   2
+  ]
+ ],
+ "s2": {
+  "calls": 2000,
+  "input": 278860.0,
+  "output": 274280.87607989163,
+  "usd": 0.5503934017278267
+ },
+ "s3": {
+  "calls": 152,
+  "input": 19245.0,
+  "output": 1223.4476614699342,
+  "usd": 0.009655516258351895
+ },
+ "token_ratio_s3_over_s2": 0.03700404100765394,
+ "cost_ratio_s3_over_s2": 0.01754293606725797,
+ "calibration": {
+  "s2_overhead": 11.0,
+  "s2_out_a": 5.462202599146386,
+  "s2_out_b": 4.060133061198813,
+  "s3_overhead": 11.0,
+  "s3_out_per_call": 8.048997772828507,
+  "sys2": 101,
+  "sys3": 51
+ },
+ "calibration_check_on_set_a": {
+  "s2_input_per_call": 0.0,
+  "s2_output_per_call": 0.06817950076863397,
+  "s3_input_per_call": 0.0
+ },
+ "prices_usd_per_1m": {
+  "input": 0.4,
+  "output": 1.6
+ }
+}
