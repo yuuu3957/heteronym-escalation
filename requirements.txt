@@ -8,3 +8,5 @@ numpy==2.5.3
 scipy==1.18.1
 matplotlib==3.11.2
 pytest==9.1.1
+jamdict==0.1a11.post2
+jamdict-data==1.5

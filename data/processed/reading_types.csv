@@ -1,0 +1,52 @@
+word,minority_reading,majority_reading,type,auto_type,override_reason,shared_senses,minority_senses,majority_senses,jmdict_ids
+一時,いちどき,いちじ,A,unknown,"いちどき means 'all at once, simultaneously' (一時に), a sense いちじ lacks",,,one o'clock | once; at one time; formerly | for a time; for a while; for the time being | a time; one time; once,1576100
+一時,いっとき,いちじ,A,A,,,a (short) time; a while; moment | one time (in the past); a period; former times | two-hour period,one o'clock | once; at one time; formerly | for a time; for a while; for the time being | a time; one time; once,1162920 1576100
+一時,ひととき,いちじ,A,A,,,a (short) time; a while; moment | one time (in the past); a period; former times | two-hour period,one o'clock | once; at one time; formerly | for a time; for a while; for the time being | a time; one time; once,1162920 1576100
+一目,いちもく,ひとめ,A,A,,,look; glance | stone (in the game of go),glance; look; glimpse | complete view; bird's-eye view,1166950 2810460
+上手,うま,じょうず,A,unknown,kanji part of 上手い (うまい); the reading is forced by the following い,,,skillful; skilled; proficient | flattery,1353320
+上手,うわて,じょうず,A,A,,,upper part | skillful (in comparisons); dexterity | over-arm grip on opponent's belt,skillful; skilled; proficient | flattery,1353320 1580400
+上手,かみて,じょうず,A,A,,,upper part | upper stream; upper course of a river | right side of the stage (audience's or camera's POV); stage left (actor's POV),skillful; skilled; proficient | flattery,1353320 1580400
+下手,したて,へた,A,A,,,humble position; inferior | underarm grip on opponent's belt,unskillful; poor; awkward | imprudent; untactful,1185190 1185200
+下手,しもて,へた,A,A,,,lower part; foot; lower direction | left part of the stage (audience's or camera's POV); stage right (actor's POV),unskillful; poor; awkward | imprudent; untactful,1185195 1185200
+人数,にんず,にんずう,B,B,,the number of people | many people; a large number of people,the number of people | many people; a large number of people,the number of people | many people; a large number of people,1580700
+人数,ひとかず,にんずう,B,B,,the number of people,the number of people | (counted as an) adult,the number of people | many people; a large number of people,1580700
+今日,こんにち,きょう,B,B,,today; this day,today; this day | these days; recently; nowadays,today; this day,1579110
+他人,ひと,たにん,B,B,,another person; other people; others,another person; other people; others,another person; other people; others | unrelated person (i.e. not related by blood) | outsider; stranger,1581400
+何処,いずこ,どこ,B,B,,"where; what place | how much (long, far); what extent","where; what place | how much (long, far); what extent","where; what place | how much (long, far); what extent",1577140
+何故,なにゆえ,なぜ,B,B,,why; how,why; how,why; how,1577120
+博士,はかせ,はくし,A,A,,,"expert; learned person | doctor; PhD; Dr. | instructor at the imperial court (ritsuryo period) | pitch and length marks (to accompany a Buddhist liturgical chant, etc.)",doctor; PhD; Dr. | expert; learned person,1474620 2834601
+右手,めて,みぎて,B,unknown,めて is an archaic reading of 'right hand' (also written 馬手); same meaning as みぎて,,,right hand | right-hand side; right-hand direction; (on) the right,1171120
+商人,あきゅうど,しょうにん,B,B,,merchant; trader; tradesman,merchant; trader; tradesman,merchant; trader; tradesman,1580270
+商人,あきんど,しょうにん,B,B,,merchant; trader; tradesman,merchant; trader; tradesman,merchant; trader; tradesman,1580270
+夜中,やちゅう,よなか,A,A,,,during the night; at night,middle of the night; dead of night,1536930 1584830
+大人,うし,おとな,A,unknown,"うし is an honorific for scholars, used after a name (e.g. 県居大人); not 'adult'",,,adult; grown-up,1414170
+大人,たいじん,おとな,A,A,,,person of virtue; great person; magnanimous person | giant | adult | exalted person,adult; grown-up,1414170 1785170
+大分,だいぶん,だいぶ,B,B,,considerably; greatly; a lot,considerably; greatly; a lot,considerably; greatly; a lot,1414920
+大勢,たいせい,おおぜい,A,A,,,general situation; general trend; general tendency,crowd of people; great number of people | in great numbers,1414220 1414230
+大臣,おとど,だいじん,A,A,,,minister (of government); noble | nobleman's residence,cabinet minister,1414160 2610880
+女性,にょしょう,じょせい,B,B,,woman; female,woman; female,woman; female | feminine gender,1345250
+如何,いかが,いか,A,unknown,majority いか comes from 如何に/如何なる; いかが (如何ですか) is distinguished by the following kana,,how; in what way; how about | questionable,,2845606
+如何,いかん,いか,A,unknown,"majority いか comes from 如何に/如何なる; いかん (如何せん, 如何ともしがたい) is distinguished by the construction",,how; in what way | circumstances,,1582850
+寝台,ねだい,しんだい,B,B,,bed; couch,bed; couch,bed; couch,1580570
+少女,おとめ,しょうじょ,B,B,,little girl; maiden; young lady,little girl; maiden; young lady,little girl; maiden; young lady | female between 17 and 20 years old (ritsuryo period),1580290
+工夫,こうふ,くふう,A,A,,,labourer; laborer; workman,devising (a way); contriving; figuring out | device; design; idea | dedication to spiritual improvement (esp. through Zen meditation),1278220 1278230
+彼方,あちら,かなた,A,A,,,that way; that direction; over there | that (one) | that person | there; over there; foreign country (esp. a Western nation),beyond; across; the other side,1483180 1483185
+彼方,あなた,かなた,B,B,,beyond; across; the other side,beyond; across; the other side,beyond; across; the other side,1483180
+御前,ごぜん,おまえ,A,A,,,"presence (of a nobleman, the emperor, etc.) | outrider (person riding horseback in the lead position of a cavalcade) | My Lord; My Lady","you | presence (of a god, nobleman, etc.)",1002290 1625330
+懐中,ふところ,かいちゅう,B,unknown,ふところ is a meaning-based reading (jukujikun) given by the author; same referent as かいちゅう (inside one's clothing),,,one's pocket,1200590
+故郷,ふるさと,こきょう,B,B,,home town; birthplace; native place,home town; birthplace; native place | ruins; historic remains,home town; birthplace; native place,1603050
+方々,かたがた,ほうぼう,A,A,,,people; (all) persons; everyone | you (usu. plural) | various,here and there; this way and that way; everywhere,1584100 1584105
+明日,あした,あす,B,B,,tomorrow,tomorrow,tomorrow | near future,1584660
+明日,みょうにち,あす,B,B,,tomorrow,tomorrow,tomorrow | near future,1584660
+昨夜,ゆうべ,さくや,B,B,,last night; yesterday evening,last night; yesterday evening,last night; yesterday evening,1542640
+昨日,さくじつ,きのう,B,B,,yesterday,yesterday,yesterday,1579260
+此方,こなた,こちら,A,A,,,this way; here | the person in question; he; she | since (a time in the past); prior to (a time in the future) | me | you,this way; this direction | here | this (one) | I; me; we | this person,1004500 1004505
+生命,せいめい,いのち,B,unknown,majority いのち is a meaning-based reading of 生命 given by authors; both mean 'life',,life; existence | (one's) working life; career | life force; lifeblood; soul,,1379530
+男女,なんにょ,だんじょ,B,B,,men and women; man and woman; both sexes,men and women; man and woman; both sexes,men and women; man and woman; both sexes,1420110
+祖父,じい,そふ,B,B,,grandfather,grandfather,grandfather,1396840
+美味,びみ,うま,A,unknown,"majority うま is the kanji part of 美味い; びみ is the noun 美味, distinguished by the following kana",,good flavor; good flavour; delicacy,,1486640
+翌朝,よくちょう,よくあさ,B,B,,next morning,next morning,next morning,1585000
+貴女,きじょ,あなた,A,A,,,you | noblewoman; lady,you,1223615 1577760
+連中,れんちゅう,れんじゅう,B,B,,company; lot; bunch,company; lot; bunch,company; lot; bunch | troupe; company (of musicians),1559700
+面目,めんもく,めんぼく,B,B,,face; honour; honor | appearance; look,face; honour; honor | appearance; look,face; honour; honor | appearance; look,1533590
+顔色,がんしょく,かおいろ,B,B,,complexion; one's colour; one's color | countenance; expression; one's face,complexion; one's colour; one's color | countenance; expression; one's face,complexion; one's colour; one's color | countenance; expression; one's face,1217820
