@@ -13,6 +13,11 @@ different set of heteronyms?"
                  averaged over words: an estimate of accuracy on running text
   align_fail     share of items where the method produced no reading for the span
 
+Correctness is STRICT by default: the output must equal the gold reading in
+standard kana spelling (gold_kana).  A second table uses the LENIENT criterion
+(same reading after normalising long vowels); the gap between the two counts
+items with the right reading but a wrong spelling.
+
 Usage: python -m src.evaluate [method ...]    (default: every file in results/predictions)
 Writes results/metrics.json and prints a Markdown table.
 """
@@ -81,9 +86,10 @@ def metrics_from(S, N):
     }
 
 
-def evaluate(method, items, inv):
+def evaluate(method, items, inv, lenient=False):
     preds = load_preds(method)
-    correct = np.array([preds[it["id"]]["pred"] == it["gold"] for it in items])
+    key = "correct_lenient" if lenient else "correct"
+    correct = np.array([bool(preds[it["id"]][key]) for it in items])
     fail = np.array([preds[it["id"]]["pred"] is None for it in items])
     _, S, N = word_stats(correct, fail, items, _weights(items, inv))
     point = metrics_from(S, N)
@@ -104,17 +110,24 @@ def main():
     items = load_items()
     inv = json.loads(Path("data/processed/heteronyms.json").read_text(encoding="utf-8"))
     methods = sys.argv[1:] or sorted(p.stem for p in PRED_DIR.glob("*.jsonl"))
-    res = {m: evaluate(m, items, inv) for m in methods}
+    res = {
+        "strict": {m: evaluate(m, items, inv) for m in methods},
+        "lenient": {m: evaluate(m, items, inv, lenient=True) for m in methods},
+    }
     Path("results").mkdir(exist_ok=True)
     Path("results/metrics.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
 
     cols = ["acc_items", "acc_majority", "acc_minority", "acc_natural", "align_fail"]
-    lines = ["| method | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
-    for m, r in res.items():
-        cells = [f"{100*r[c]['point']:.1f} [{100*r[c]['ci95'][0]:.1f}, {100*r[c]['ci95'][1]:.1f}]" for c in cols]
-        lines.append(f"| {m} | " + " | ".join(cells) + " |")
-    table = "\n".join(lines)
-    Path("results/table_accuracy.md").write_text(table + "\n", encoding="utf-8")
+    out = []
+    for mode, title in [("strict", "Strict (standard kana spelling) — primary"),
+                        ("lenient", "Lenient (long-vowel spelling ignored)")]:
+        out += [f"### {title}", "", "| method | " + " | ".join(cols) + " |", "|---" * (len(cols) + 1) + "|"]
+        for m, r in res[mode].items():
+            cells = [f"{100*r[c]['point']:.1f} [{100*r[c]['ci95'][0]:.1f}, {100*r[c]['ci95'][1]:.1f}]" for c in cols]
+            out.append(f"| {m} | " + " | ".join(cells) + " |")
+        out.append("")
+    table = "\n".join(out)
+    Path("results/table_accuracy.md").write_text(table, encoding="utf-8")
     print(table)
 
 
