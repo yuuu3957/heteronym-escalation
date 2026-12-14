@@ -1,6 +1,10 @@
-from jamdict import Jamdict
+import pytest
 
-from src.reading_types import classify
+pytest.importorskip("jamdict", reason="jamdict is only needed to rebuild the A/B classification")
+
+from jamdict import Jamdict  # noqa: E402
+
+from src.reading_types import classify  # noqa: E402
 
 jam = Jamdict()
 
