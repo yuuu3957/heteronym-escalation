@@ -1,0 +1,12 @@
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{Set A (455 items, measured)} & \multicolumn{2}{c}{Set B (2,000 sentences, estimated)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+ & API calls & USD & median latency (s) & API calls & USD \\
+\midrule
+S0 Sudachi & 0 & 0 & -- & 0 & 0 \\
+S2 LLM, every sentence & 455 & 0.176 & 3.13 & 2,000 & 0.5504 \\
+S3-free (no candidates) & 449 & 0.026 & 0.74 & 152 & 0.0088 \\
+\textbf{S3 selective (ours)} & 449 & 0.029 & 0.75 & 152 & 0.0097 \\
+\bottomrule
+\end{tabular}

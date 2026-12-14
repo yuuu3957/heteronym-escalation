@@ -32,7 +32,7 @@ def main():
         step("evaluation sets (test)", build_datasets.main)
         step("reading types A/B (JMdict)", reading_types.main)
 
-    from src import cost, evaluate, figures, run_llm, run_tools, stats
+    from src import cost, evaluate, figures, run_llm, run_tools, stats, tables
 
     step("S0, S1 rule-based baselines", run_tools.main)
     for m in ("s2", "s3", "s3free"):
@@ -41,6 +41,7 @@ def main():
     step("cost on running text", cost.main)
     step("hypothesis tests and error analysis", stats.main)
     step("figures", figures.main)
+    step("LaTeX tables", tables.main)
     print("\nAll results regenerated in results/ and paper/figures/.")
 
 
