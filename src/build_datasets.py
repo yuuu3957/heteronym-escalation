@@ -9,6 +9,12 @@ recovered later by re-weighting with dev reading frequencies.
 Set B (natural text): N_B sentences sampled uniformly from the test split,
 excluding Set A sentences.  Used only to measure trigger rate and token cost.
 
+Each Set A item also gets `gold_kana`, the gold reading in standard kana
+spelling (きょう rather than the braille-style きょー).  It is restored from the
+Sudachi dictionary entry of the word whose reading has the same canonical form;
+the script stops if that entry is missing or ambiguous, so every restoration is
+unique.
+
 Outputs: data/processed/set_a.jsonl, data/processed/set_b.jsonl
 """
 
@@ -17,7 +23,9 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
-from src.normalize import canonical
+from sudachipy import Dictionary
+
+from src.normalize import canonical, to_hiragana
 
 SEED = 42
 N_WORDS = 40
@@ -26,6 +34,13 @@ N_B = 2000
 MIN_LEN, MAX_LEN = 8, 120
 
 P = Path("data/processed")
+
+
+def standard_spelling(dic: Dictionary, word: str, canon: str) -> str:
+    forms = {to_hiragana(m.reading_form()) for m in dic.lookup(word) if canonical(m.reading_form()) == canon}
+    if len(forms) != 1:
+        raise ValueError(f"cannot restore a unique spelling for {word} / {canon}: {forms}")
+    return forms.pop()
 
 
 def main():
@@ -50,6 +65,7 @@ def main():
                     if r in inv[w]["readings"]:
                         pool[w][r].append((d, s))
 
+    dic = Dictionary()
     rng = random.Random(SEED)
     items, used = [], set()
     chosen_words = []
@@ -70,6 +86,7 @@ def main():
                     "start": s["start"],
                     "end": s["end"],
                     "gold": r,
+                    "gold_kana": standard_spelling(dic, w, r),
                     "is_majority": r == inv[w]["majority"],
                 })
         if len(chosen_words) == N_WORDS:
