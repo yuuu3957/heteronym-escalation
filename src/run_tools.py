@@ -1,7 +1,8 @@
 """Run the rule-based baselines (S0, S1) on Set A.
 
-Output: results/predictions/<method>.jsonl with one line per item:
-  {"id", "pred" (canonical reading or null), "status": "ok" | "align_fail"}
+Output: results/predictions/<method>.jsonl, one self-contained record per item
+(see src/records.py): question, gold, prediction, correct, status
+("ok" | "align_fail") and the tool's raw (surface, reading) tokens.
 """
 
 import json
@@ -9,7 +10,7 @@ from pathlib import Path
 
 from src.align import kanji_pieces, span_reading
 from src.methods.tools import METHODS
-from src.normalize import canonical
+from src.records import make_record
 
 OUT = Path("results/predictions")
 
@@ -23,9 +24,9 @@ def run(name, tokenize, items):
     OUT.mkdir(parents=True, exist_ok=True)
     with (OUT / f"{name}.jsonl").open("w", encoding="utf-8") as f:
         for it in items:
-            pieces = kanji_pieces(it["text"], tokenize(it["text"]))
-            r = span_reading(pieces, it["start"], it["end"])
-            rec = {"id": it["id"], "pred": canonical(r) if r else None, "status": "ok" if r else "align_fail"}
+            toks = tokenize(it["text"])
+            r = span_reading(kanji_pieces(it["text"], toks), it["start"], it["end"])
+            rec = make_record(it, r, "ok" if r else "align_fail", tokens=toks)
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 

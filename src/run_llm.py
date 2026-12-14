@@ -4,8 +4,10 @@
   python -m src.run_llm s2 --live --limit 10     # call the API for the first 10 items
   python -m src.run_llm s2 --live --max-calls 600 # full run with a hard cap on API calls
 
-Output: results/predictions/<method>.jsonl (same format as run_tools) with
-status "ok" | "align_fail" | "bad_json" | "not_run".
+Output: results/predictions/<method>.jsonl (same record format as run_tools,
+plus the cache key, token usage and latency of the call) with status
+"ok" | "align_fail" | "bad_json" | "not_run".
+Rebuilding this file from the cache (without --live) is free.
 """
 
 import argparse
@@ -15,7 +17,7 @@ from pathlib import Path
 from src.align import kanji_pieces, span_reading
 from src.llm import s2_full
 from src.llm.client import BudgetExceeded, CachedLLM, CacheMiss
-from src.normalize import canonical
+from src.records import make_record
 from src.run_tools import load_set_a
 
 OUT = Path("results/predictions")
@@ -27,14 +29,15 @@ def run_s2(items, llm):
         try:
             entry = llm.ask(s2_full.SYSTEM, s2_full.user_prompt(it["text"]))
         except (CacheMiss, BudgetExceeded):
-            yield {"id": it["id"], "pred": None, "status": "not_run"}
+            yield make_record(it, None, "not_run")
             continue
+        meta = {"cache_key": entry["key"], "usage": entry["usage"], "latency_s": entry["latency_s"]}
         toks = s2_full.parse(entry["text"])
         if toks is None:
-            yield {"id": it["id"], "pred": None, "status": "bad_json"}
+            yield make_record(it, None, "bad_json", raw=entry["text"], **meta)
             continue
         r = span_reading(kanji_pieces(it["text"], toks), it["start"], it["end"])
-        yield {"id": it["id"], "pred": canonical(r) if r else None, "status": "ok" if r else "align_fail"}
+        yield make_record(it, r, "ok" if r else "align_fail", tokens=toks, **meta)
 
 
 def main(argv=None):

@@ -52,16 +52,19 @@ def test_s2_parse():
 
 
 def test_run_s2_scores_target_span(tmp_path):
-    item = {"id": "A1", "text": "夜の公園は人気がない", "start": 5, "end": 7, "gold": "ひとけ"}
+    item = {"id": "A1", "word": "人気", "text": "夜の公園は人気がない", "start": 5, "end": 7,
+            "gold": "ひとけ", "is_majority": False}
     reply = json.dumps({"tokens": [["夜", "よる"], ["の", "の"], ["公園", "こうえん"], ["は", "は"],
                                    ["人気", "ひとけ"], ["が", "が"], ["ない", "ない"]]}, ensure_ascii=False)
     llm = CachedLLM("t", provider=FakeProvider([reply]), live=True, cache_dir=tmp_path)
     (rec,) = list(run_s2([item], llm))
-    assert rec == {"id": "A1", "pred": "ひとけ", "status": "ok"}
+    assert (rec["pred"], rec["correct"], rec["status"]) == ("ひとけ", True, "ok")
+    assert rec["gold"] == "ひとけ" and rec["tokens"][4] == ["人気", "ひとけ"]
+    assert rec["usage"]["input_tokens"] == 10
 
 
 def test_run_s2_marks_not_run_without_cache(tmp_path):
-    item = {"id": "A1", "text": "今日", "start": 0, "end": 2, "gold": "きょー"}
+    item = {"id": "A1", "word": "今日", "text": "今日", "start": 0, "end": 2, "gold": "きょー", "is_majority": True}
     llm = CachedLLM("t", provider=FakeProvider([]), live=False, cache_dir=tmp_path)
     (rec,) = list(run_s2([item], llm))
     assert rec["status"] == "not_run"
