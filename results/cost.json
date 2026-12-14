@@ -79,6 +79,12 @@
   "output": 1223.4476614699342,
   "usd": 0.009655516258351895
  },
+ "s3_free": {
+  "calls": 152,
+  "input": 17182.0,
+  "output": 1223.1091314031173,
+  "usd": 0.008829774610244989
+ },
  "token_ratio_s3_over_s2": 0.03700404100765394,
  "cost_ratio_s3_over_s2": 0.01754293606725797,
  "calibration": {
@@ -88,7 +94,10 @@
   "s3_overhead": 11.0,
   "s3_out_per_call": 8.048997772828507,
   "sys2": 101,
-  "sys3": 51
+  "sys3": 51,
+  "s3f_overhead": 11.0,
+  "s3f_out_per_call": 8.046770601336302,
+  "sys3f": 52
  },
  "calibration_check_on_set_a": {
   "s2_input_per_call": 0.0,

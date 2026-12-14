@@ -56,6 +56,12 @@ def calibrate():
     true2_out = np.array([p["usage"]["output_tokens"] for p in s2])
     b, a = np.polyfit(lens, true2_out, 1)
 
+    s3f = [p for p in load("results/predictions/s3_free.jsonl") if "usage" in p]
+    sys3f = ntok(s3_select.SYSTEM_FREE)
+    est3f_in = np.array([sys3f + ntok(s3_select.user_prompt(p["text"], p["start"], p["end"], None)) for p in s3f])
+    over3f = float(np.mean(np.array([p["usage"]["input_tokens"] for p in s3f]) - est3f_in))
+    out3f = float(np.mean([p["usage"]["output_tokens"] for p in s3f]))
+
     sys3 = ntok(s3_select.SYSTEM_SELECT)
     est3_in = np.array([
         sys3 + ntok(s3_select.user_prompt(p["text"], p["start"], p["end"], p["candidates_shown"])) for p in s3
@@ -73,14 +79,15 @@ def calibrate():
         "s3_input_per_call": mare(est3_in + over3, true3_in),
     }
     model = {"s2_overhead": over2, "s2_out_a": float(a), "s2_out_b": float(b),
-             "s3_overhead": over3, "s3_out_per_call": out3, "sys2": sys2, "sys3": sys3}
+             "s3_overhead": over3, "s3_out_per_call": out3, "sys2": sys2, "sys3": sys3,
+             "s3f_overhead": over3f, "s3f_out_per_call": out3f, "sys3f": sys3f}
     return model, check, len(items)
 
 
 def main():
     m, check, _ = calibrate()
     sents = load("data/processed/set_b.jsonl")
-    s2_in = s2_out = s3_in = s3_out = 0.0
+    s2_in = s2_out = s3_in = s3_out = s3f_in = s3f_out = 0.0
     n_trig, n_sent_trig, n_pieces = 0, 0, 0
     from collections import Counter
     words = Counter()
@@ -99,6 +106,8 @@ def main():
             order = s3_select.candidate_order(w, s["id"])
             s3_in += m["sys3"] + ntok(s3_select.user_prompt(text, st, en, order)) + m["s3_overhead"]
             s3_out += m["s3_out_per_call"]
+            s3f_in += m["sys3f"] + ntok(s3_select.user_prompt(text, st, en, None)) + m["s3f_overhead"]
+            s3f_out += m["s3f_out_per_call"]
 
     res = {
         "n_sentences": len(sents),
@@ -110,6 +119,7 @@ def main():
         "top_triggered_words": words.most_common(15),
         "s2": {"calls": len(sents), "input": s2_in, "output": s2_out, "usd": usd(s2_in, s2_out)},
         "s3": {"calls": n_trig, "input": s3_in, "output": s3_out, "usd": usd(s3_in, s3_out)},
+        "s3_free": {"calls": n_trig, "input": s3f_in, "output": s3f_out, "usd": usd(s3f_in, s3f_out)},
         "token_ratio_s3_over_s2": (s3_in + s3_out) / (s2_in + s2_out),
         "cost_ratio_s3_over_s2": usd(s3_in, s3_out) / usd(s2_in, s2_out),
         "calibration": m,
@@ -122,6 +132,7 @@ def main():
         "|---|---|---|---|---|",
         f"| S2 (every sentence) | {len(sents)} | {s2_in:,.0f} | {s2_out:,.0f} | {usd(s2_in, s2_out):.4f} |",
         f"| S3 (heteronyms only) | {n_trig} | {s3_in:,.0f} | {s3_out:,.0f} | {usd(s3_in, s3_out):.4f} |",
+        f"| S3-free (no candidates) | {n_trig} | {s3f_in:,.0f} | {s3f_out:,.0f} | {usd(s3f_in, s3f_out):.4f} |",
         "",
         f"Sentences with at least one trigger: {n_sent_trig}/{len(sents)} ({100*n_sent_trig/len(sents):.1f}%); "
         f"triggered kanji pieces: {n_trig}/{n_pieces} ({100*n_trig/n_pieces:.2f}%).",
