@@ -48,6 +48,8 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 | 10. 一般文章的觸發率與 token 成本估算（不呼叫 API） | `python -m src.cost` | `results/cost.json`、`results/table_cost.md` |
 | 11. 假設檢定（H1–H3）與錯誤分析 | `python -m src.stats` | `results/stats.json`、`results/table_stats.md` |
 | 12. 論文圖表 | `python -m src.figures` | `paper/figures/*.pdf`、`*.png` |
+| 13. 論文表格（由結果檔產生，不手打數字） | `python -m src.tables` | `paper/tables/*.tex` |
+| 14. 編譯論文（XeLaTeX，日文需要） | `cd paper && latexmk -xelatex main.tex` | `paper/main.pdf` |
 
 `data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
@@ -103,5 +105,6 @@ scripts/    資料下載
 tests/      單元測試（執行：python -m pytest）
 results/    各方法的預測與評分結果
 data/       processed/ 放進 repo；raw/ 與 interim/ 不放進 repo
-paper/      LaTeX 論文與圖表
+paper/      LaTeX 論文：main.tex 組合 sections/ 下各章節檔；figures/、tables/ 由程式產生；模板為 arxiv-style（MIT）
+docs/       AI 協作紀錄、論文撰寫紀錄
 ```
