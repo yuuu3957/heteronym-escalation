@@ -2,7 +2,14 @@
 
 HW3 迷你論文的實驗程式。研究問題：替日文漢字標註假名時，**只在**遇到同形異音字（同形異音語）才呼叫 LLM，能用多少 API 成本換回多少讀音正確率？
 
-> 進行中。標示「待補」的部分會隨實驗完成補上。
+## 快速重現（一個指令）
+
+```bash
+python run_all.py              # 從 data/processed 與 LLM 快取重新產生所有表格與圖（不呼叫 API、不花錢，約 5 秒）
+python run_all.py --from-raw   # 先從原始語料重建所有資料再重跑（需先執行 scripts/download_data.py，約 3 分鐘）
+```
+
+兩種方式產生的結果檔都已驗證與 repo 中的版本逐位元相同。
 
 ## 環境
 
@@ -40,7 +47,7 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 | 9. S3：只在同形異音字時呼叫 LLM（附候選讀音）；S3-free：不給候選 | `python -m src.run_llm s3`、`python -m src.run_llm s3free` | `results/predictions/s3_select.jsonl`、`s3_free.jsonl` |
 | 10. 一般文章的觸發率與 token 成本估算（不呼叫 API） | `python -m src.cost` | `results/cost.json`、`results/table_cost.md` |
 | 11. 假設檢定（H1–H3）與錯誤分析 | `python -m src.stats` | `results/stats.json`、`results/table_stats.md` |
-| 12. 圖表、一鍵重現 | 待補 | 待補 |
+| 12. 論文圖表 | `python -m src.figures` | `paper/figures/*.pdf`、`*.png` |
 
 `data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
@@ -96,5 +103,5 @@ scripts/    資料下載
 tests/      單元測試（執行：python -m pytest）
 results/    各方法的預測與評分結果
 data/       processed/ 放進 repo；raw/ 與 interim/ 不放進 repo
-paper/      LaTeX 論文（待補）
+paper/      LaTeX 論文與圖表
 ```
