@@ -68,3 +68,35 @@ def test_run_s2_marks_not_run_without_cache(tmp_path):
     llm = CachedLLM("t", provider=FakeProvider([]), live=False, cache_dir=tmp_path)
     (rec,) = list(run_s2([item], llm))
     assert rec["status"] == "not_run"
+
+
+# ---- S3 -------------------------------------------------------------------
+from src.llm import s3_select
+from src.run_llm import run_s3
+
+HITOKE = {"id": "A2", "word": "人気", "text": "夜の公園は人気がない", "start": 5, "end": 7,
+          "gold": "ひとけ", "gold_kana": "ひとけ", "is_majority": False}
+
+
+def test_s3_prompt_marks_target_and_lists_candidates():
+    p = s3_select.user_prompt(HITOKE["text"], 5, 7, with_candidates=True)
+    assert "【人気】" in p and "ひとけ" in p and "にんき" in p
+
+
+def test_s3_uses_llm_answer_when_valid(tmp_path):
+    llm = CachedLLM("t", provider=FakeProvider(['{"reading": "ひとけ"}']), live=True, cache_dir=tmp_path)
+    (rec,) = list(run_s3([HITOKE], llm))
+    assert rec["triggered"] and rec["status"] == "ok" and rec["correct"]
+    assert rec["sudachi_reading"] == "にんき"
+
+
+def test_s3_falls_back_to_sudachi_on_invalid_answer(tmp_path):
+    llm = CachedLLM("t", provider=FakeProvider(['{"reading": "ひとき"}']), live=True, cache_dir=tmp_path)
+    (rec,) = list(run_s3([HITOKE], llm))
+    assert rec["status"] == "invalid_answer" and rec["pred_raw"] == "にんき"
+
+
+def test_s3_free_accepts_any_reading(tmp_path):
+    llm = CachedLLM("t", provider=FakeProvider(['{"reading": "ヒトケ"}']), live=True, cache_dir=tmp_path)
+    (rec,) = list(run_s3([HITOKE], llm, with_candidates=False))
+    assert rec["status"] == "ok" and rec["pred_raw"] == "ひとけ"
