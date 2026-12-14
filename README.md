@@ -33,7 +33,9 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 | 2. 依作品切成 dev 30% / test 70%（種子 42），統計 dev 讀音 | `python -m src.split_and_stats` | `data/interim/split.json`、`dev_reading_counts.json` |
 | 3. 建立同形異音字清單（只用 dev） | `python -m src.heteronyms` | `data/processed/heteronyms.json` |
 | 4. 建立實驗資料（只用 test） | `python -m src.build_datasets` | `data/processed/set_a.jsonl`、`set_b.jsonl` |
-| 5. 執行各方法、評分、產生圖表 | 待補 | 待補 |
+| 5. 傳統工具基準（S0 Sudachi、S1 pyopenjtalk） | `python -m src.run_tools` | `results/predictions/s0_sudachi.jsonl`、`s1_openjtalk.jsonl` |
+| 6. 評分（含 95% 信賴區間） | `python -m src.evaluate` | `results/metrics.json`、`results/table_accuracy.md` |
+| 7. LLM 方法（S2、S3）、成本分析、圖表 | 待補 | 待補 |
 
 `data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
@@ -53,7 +55,8 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 ```
 src/        流程程式
 scripts/    資料下載
-tests/      單元測試（pytest）
+tests/      單元測試（執行：python -m pytest）
+results/    各方法的預測與評分結果
 data/       processed/ 放進 repo；raw/ 與 interim/ 不放進 repo
 paper/      LaTeX 論文（待補）
 ```
