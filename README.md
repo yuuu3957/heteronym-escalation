@@ -38,7 +38,9 @@ python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，
 | 7. S2：每句交給 LLM（讀快取，不花錢） | `python -m src.run_llm s2` | `results/predictions/s2_llm_full.jsonl` |
 | 8. 少見讀音分類（A：看上下文可判斷／B：意思相同，依 JMdict） | `python -m src.reading_types` | `data/processed/reading_types.csv` |
 | 9. S3：只在同形異音字時呼叫 LLM（附候選讀音）；S3-free：不給候選 | `python -m src.run_llm s3`、`python -m src.run_llm s3free` | `results/predictions/s3_select.jsonl`、`s3_free.jsonl` |
-| 10. 成本分析、圖表 | 待補 | 待補 |
+| 10. 一般文章的觸發率與 token 成本估算（不呼叫 API） | `python -m src.cost` | `results/cost.json`、`results/table_cost.md` |
+| 11. 假設檢定（H1–H3）與錯誤分析 | `python -m src.stats` | `results/stats.json`、`results/table_stats.md` |
+| 12. 圖表、一鍵重現 | 待補 | 待補 |
 
 `data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
@@ -68,6 +70,10 @@ python -m src.run_llm s3free --live
 ```
 
 模型使用 `temperature=0`，每筆回應都記錄模型版本、token 用量與日期。
+
+## 正確答案抽查
+
+`data/processed/gold_spotcheck.csv`：從測試集隨機抽 50 題（種子 42，`scripts/sample_spotcheck.py`），由 AI 逐句判斷正確答案是否說得通。結果 46 題合理、4 題「另一種讀音較常見但答案仍可能」、0 題明顯錯誤。
 
 ## 評分方式
 
