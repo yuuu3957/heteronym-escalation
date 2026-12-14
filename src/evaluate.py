@@ -122,10 +122,10 @@ def evaluate(method, items, inv, lenient=False):
     }
 
 
-def main():
+def main(methods=None):
     items = load_items()
     inv = json.loads(Path("data/processed/heteronyms.json").read_text(encoding="utf-8"))
-    methods = sys.argv[1:] or sorted(p.stem for p in PRED_DIR.glob("*.jsonl"))
+    methods = methods or sorted(p.stem for p in PRED_DIR.glob("*.jsonl"))
     res = {
         "strict": {m: evaluate(m, items, inv) for m in methods},
         "lenient": {m: evaluate(m, items, inv, lenient=True) for m in methods},
@@ -148,4 +148,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:] or None)
