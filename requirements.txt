@@ -1,0 +1,9 @@
+sudachipy==0.7.0
+sudachidict_core==20261015
+pyopenjtalk==0.4.1
+openai==3.39.0
+tiktoken==0.14.0
+python-dotenv==1.2.3
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
