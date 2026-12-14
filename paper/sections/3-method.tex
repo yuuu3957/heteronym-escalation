@@ -1,0 +1,45 @@
+%==========================================================================
+\section{Method}
+%==========================================================================
+
+\subsection{Data}
+\paragraph{Corpus and gold readings.}
+We use the NDL Lab furigana corpus \citep{ndl2021corpus}: 1,939 Aozora Bunko works (1,477,860 sentences after parsing) whose kanji segments are aligned with readings from braille transcriptions made for visually impaired readers.
+Braille writes words as pronounced, so long vowels appear as ``ー'' (今日 → きょー) rather than in standard spelling (きょう).
+Because furigana must be printed in standard spelling, we restore each gold reading of the test words to standard spelling from the Sudachi dictionary; all 91 (word, reading) pairs in the test set have a unique restoration.
+A random sample of 50 test items, checked by reading each sentence, contained no clearly wrong gold reading and four readings that are less usual but possible.
+
+\paragraph{Split and heteronym inventory.}
+To keep the inventory independent of the test data, works (not sentences) are split into a development set (30\%, 581 works) and a test set (70\%, 1,358 works) with seed 42.
+On the development set we collect multi-kanji words with at least two readings that are both listed in the Sudachi dictionary, each occur at least five times, and where the second reading has a share of at least 5\%.
+Rendaku variants (小屋 \textit{koya}/\textit{goya}) and proper-noun readings are excluded.
+This yields an inventory of 331 heteronyms.
+
+\paragraph{Evaluation sets.}
+\emph{Set A} (accuracy) takes the 40 most frequent heteronyms that have at least five test sentences for at least two readings and samples up to five test sentences per reading: 455 items, of which 200 use the word's majority reading and 255 a minority reading.
+Oversampling minority readings lets us measure them; we also report a \emph{natural} estimate that re-weights each reading by its development-set frequency.
+\emph{Set B} (cost) is 2,000 sentences sampled uniformly from the test works.
+
+\subsection{Methods}
+\begin{description}
+  \item[S0 Sudachi] SudachiPy 0.7.0 with \texttt{sudachidict\_core} (SplitMode C); the reading of each token \citep{takaoka2018sudachi}.
+  \item[S1 pyopenjtalk] the reading field of OpenJTalk's front end \citep{pyopenjtalk}.
+  \item[S2 LLM, every sentence] gpt-4.1-mini \citep{openai2025gpt41} segments each sentence and returns every word with its reading in JSON. Its output goes through the same alignment and scoring as S0 and S1.
+  \item[S3 selective escalation] Sudachi tokens are split into kanji pieces (上手い → 上手). A piece in the heteronym inventory \emph{triggers} one LLM call that shows the sentence with the word marked 【】 and its candidate readings from the Sudachi dictionary, and asks for one reading. An answer outside the candidates is rejected and Sudachi's reading is kept; untriggered words keep Sudachi's reading at no cost. Because LLMs can prefer options by position \citep{zheng2024large}, candidates are shuffled per item with a fixed seed.
+  \item[S3-free] the same as S3 but without the candidate list (ablation).
+\end{description}
+All LLM calls use temperature 0. Responses, token usage and latency are cached, so the results can be regenerated without API access. The prompts are given in Appendix~\ref{app:prompts}.
+
+\subsection{Evaluation}
+\paragraph{Accuracy.} An item is correct only if the method's reading of the target word equals the gold reading in standard spelling, i.e.\ both the reading and its spelling must be right. A lenient score that ignores the spelling of long vowels gives identical results for every method and is omitted.
+Confidence intervals (95\%) come from a bootstrap that resamples \emph{words} with 10,000 replicates \citep{efron1993introduction}: a method tends to be right or wrong on all sentences of the same word and reading, so resampling sentences would understate the uncertainty.
+Pairwise differences are tested with exact McNemar tests \citep{mcnemar1947note} with Holm correction over four planned comparisons \citep{holm1979simple}.
+
+\paragraph{Cost.} On Set A we record the API's reported token usage. On Set B we count S3's triggers with the real pipeline and estimate tokens with the model's tokenizer, calibrated on Set A (mean per-call error below 0.1\% for input tokens and 6.8\% for S2's output tokens). Costs use the list price of \$0.40 / \$1.60 per million input / output tokens.
+
+\paragraph{Reading types.}
+After seeing the first results we added an analysis that was not planned in advance.
+Each of the 51 minority (word, reading) pairs is labeled with JMdict \citep{breen2004jmdict}: \textbf{type A} (context-determinable) if the minority reading shares no sense with the majority reading, e.g.\ 上手 \textit{jōzu} ``skilful'' vs.\ \textit{uwate} ``superior''; \textbf{type B} (same meaning) if the two readings share a sense, e.g.\ 昨夜 \textit{sakuya} / \textit{yūbe} ``last night''.
+The rule is applied mechanically and is therefore conservative: a pair sharing any sense is type B.
+The nine pairs that JMdict does not list were labeled by hand, with the reason recorded; they include readings forced by the following kana (上手い → \textit{uma}).
+This gives 24 type A pairs (120 items) and 27 type B pairs (135 items); the full list is in the repository.

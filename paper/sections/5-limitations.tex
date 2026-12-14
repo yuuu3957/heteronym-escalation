@@ -1,0 +1,10 @@
+%==========================================================================
+\section{Limitations}
+%==========================================================================
+
+\paragraph{Domain.} Aozora Bunko is mostly literature from before 1950. Its reading conventions differ from modern text, which is why even majority readings are sometimes mislabeled; results on modern learner material may differ.
+\paragraph{One LLM.} We test only gpt-4.1-mini. A stronger model might narrow the gap on type A readings, but it cannot recover type B readings that the text does not determine.
+\paragraph{Reading types.} The A/B labels come from a dictionary rule plus nine labels assigned by an AI assistant (Claude), not from native-speaker annotation, and the analysis was added after seeing the first results; it should be read as exploratory.
+\paragraph{Gold labels.} The corpus is aligned semi-automatically. Our 50-item check found no clear error, but it was done by the same AI assistant and is small.
+\paragraph{Sample size.} With 40 words and 455 items, the confidence intervals are wide, and only the comparison between S3 and Sudachi is significant after correction.
+\paragraph{Majority readings.} S3 sometimes overrides a correct Sudachi reading; a deployment would need, for instance, to accept the LLM's answer only when it is confident.

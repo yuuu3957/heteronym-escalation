@@ -1,0 +1,12 @@
+%==========================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%==========================================================================
+
+For a furigana reader, the question is not whether an LLM reads better than a morphological analyzer, but where it is worth paying for.
+Sending every sentence to an LLM costs more than fifty times as much as asking only about heteronyms and does not significantly improve on the analyzer; asking only about heteronyms, with the dictionary's candidates, improves the readings learners are most likely to get wrong at a fraction of the cost.
+For furigana readers, an LLM should be a precisely targeted aid rather than the whole pipeline.
+
+Our error analysis adds a second lesson: many readings counted as errors cannot be determined from the text.
+When evaluating reading annotation, one should first separate readings that context can determine from those it cannot.
+Future work should (1) compare several LLMs on type A and type B readings, (2) have native speakers annotate reading types and measure their agreement, (3) build reading benchmarks that mark whether a reading is determinable from context, and (4) restore the authors' ruby annotations from the original Aozora Bunko files, which would directly test our explanation of type B readings.

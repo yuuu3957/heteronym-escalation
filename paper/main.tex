@@ -1,0 +1,47 @@
+% Compile with XeLaTeX (needed for Japanese text):  latexmk -xelatex main.tex
+% On Overleaf: Menu -> Compiler -> XeLaTeX.
+\documentclass{article}
+\usepackage{arxiv}
+
+\usepackage{xeCJK}
+\setCJKmainfont{IPAexMincho}      % ships with TeX Live (ipaex package)
+\setCJKsansfont{IPAexGothic}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\title{When Is an LLM Worth Calling? Selective Escalation for Japanese Heteronym Readings in Furigana Annotation}
+
+\author{
+  賴姵妤 \\
+  \textcolor{red}{[Department, University --- to be filled in]}\\
+  \texttt{winnie13957@gmail.com}
+}
+
+\renewcommand{\shorttitle}{Selective LLM Escalation for Japanese Heteronym Readings}
+
+\begin{document}
+\maketitle
+
+\input{sections/0-abstract}
+
+\input{sections/1-introduction}
+\input{sections/2-related-work}
+\input{sections/3-method}
+\input{sections/4-results}
+\input{sections/5-limitations}
+\input{sections/6-conclusion}
+\input{sections/7-ai-usage-statement}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

@@ -1,0 +1,10 @@
+\begin{abstract}
+Furigana readers help learners of Japanese by printing the reading of each kanji word, but the readings usually come from a morphological analyzer that ignores context, so heteronyms such as 人気 (\textit{ninki} ``popularity'' vs.\ \textit{hitoke} ``sign of people'') are mislabeled whenever the less common reading is meant, and learners may memorize the wrong word.
+We ask how much of this error an LLM can remove, and at what cost.
+On 455 heteronym occurrences from a braille-derived corpus of Aozora Bunko, the analyzer Sudachi reads 83.0\% of majority readings but only 23.5\% of minority readings correctly.
+Sending every sentence to an LLM (gpt-4.1-mini) does not significantly improve on it, whereas asking the LLM only about heteronyms and giving it the dictionary's candidate readings raises minority-reading accuracy to 35.3\% (significant against Sudachi after Holm correction) at 1.8\% of the full-sentence cost on running text.
+An error analysis shows that more than half of the minority readings share their meaning with the majority reading (e.g.\ 昨夜 \textit{sakuya} / \textit{yūbe}, both ``last night''); the author chose them, the text does not determine them, and no method reads them reliably.
+For furigana readers, an LLM should be a precisely targeted aid rather than the whole pipeline, and reading evaluations should separate readings that context can determine from those it cannot.
+\end{abstract}
+
+\keywords{furigana \and heteronyms \and kanji reading \and large language models \and cost-aware inference \and evaluation}

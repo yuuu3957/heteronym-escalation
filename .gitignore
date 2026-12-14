@@ -26,3 +26,4 @@ paper/*.blg
 paper/*.synctex.gz
 paper/*.fls
 paper/*.fdb_latexmk
+paper/*.xdv

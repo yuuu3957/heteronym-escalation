@@ -1,0 +1,32 @@
+\section{Prompts}
+\label{app:prompts}
+
+\paragraph{S2 (system prompt; the user message is the sentence).}
+\begin{small}
+\begin{verbatim}
+You annotate Japanese text with readings.
+Split the user's sentence into words and give the reading of each word in
+hiragana, as it should be read in this context.
+Return JSON only: {"tokens": [["word", "reading"], ...]}.
+Rules:
+- Concatenating the words must reproduce the sentence exactly (including
+  punctuation and kana).
+- For words without kanji, repeat the word as its reading.
+- Use standard kana spelling (e.g. きょう, not きょー).
+\end{verbatim}
+\end{small}
+
+\paragraph{S3 (system prompt and an example user message).}
+\begin{small}
+\begin{verbatim}
+You choose how a Japanese word is read in context.
+The target word is marked with 【 】 in the sentence. Choose the reading it has
+in THIS sentence from the candidate readings.
+Return JSON only: {"reading": "<one candidate, copied exactly>"}.
+
+Sentence: 「若様、【今日】は神経をとりますから、すこしお痛いですよ」
+Target word: 今日
+Candidate readings: きょう, こんにち
+\end{verbatim}
+\end{small}
+S3-free uses the same message without the candidate line and asks for the reading ``in hiragana with standard kana spelling''.

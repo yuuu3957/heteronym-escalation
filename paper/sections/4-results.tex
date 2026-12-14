@@ -1,0 +1,65 @@
+%==========================================================================
+\section{Results}
+%==========================================================================
+
+\begin{table}[t]
+\centering
+\caption{Accuracy (\%) on Set A (455 items, strict scoring). Brackets: 95\% CI from a word-level bootstrap. \emph{Natural est.}\ re-weights readings by their development-set frequency, estimating accuracy on running text.}
+\label{tab:accuracy}
+\small
+\input{tables/accuracy}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/fig_accuracy_by_type.pdf}
+\caption{Accuracy by reading class with 95\% CIs. All methods read majority readings similarly; S3 is best on both types of minority reading, and type B readings remain hard for every method.}
+\label{fig:types}
+\end{figure}
+
+\subsection{Rule-based tools fail on minority readings (RQ1)}
+Table~\ref{tab:accuracy} shows that Sudachi reads 83.0\% of majority readings but only 23.5\% of minority readings; pyopenjtalk behaves similarly (76.0\% vs.\ 22.0\%).
+The gap of 59.5 points for Sudachi (95\% CI [37.5, 79.2], Fisher's exact $p < 10^{-30}$) satisfies the criterion for hypothesis H1 that we fixed before running the experiments ($\geq$30 points, $p<0.05$).
+Even majority readings are not perfect: the tools' dictionary defaults follow modern usage, while some words in this older literature favor another reading (生命 is mostly \textit{inochi} in the corpus, but Sudachi prints \textit{seimei}).
+
+\subsection{Selective escalation is cheaper and more accurate than full-sentence LLM use (RQ2)}
+Sending every sentence to the LLM (S2) raises overall accuracy only from 49.7\% to 51.6\%, a difference that is not significant (Table~\ref{tab:pairwise}).
+S3 reaches 56.0\% overall and 35.3\% on minority readings, and its improvement over Sudachi is the only comparison that remains significant after correction ($p_{\mathrm{Holm}}=0.035$).
+Its advantage over S2 (61 vs.\ 41 discordant items) and over S3-free does not survive correction, although giving candidates helps most on type B readings (27.4\% vs.\ 14.8\%).
+Shuffling the candidates did not reveal a preference for the first option: S3 was correct on 53.5\% of items where the gold reading was shown first and on 59.1\% where it was shown later.
+
+Table~\ref{tab:cost} shows the cost side. On running text, only 7.2\% of sentences (143/2,000) and 1.2\% of kanji pieces contain an inventory word, so S3 makes 152 calls where S2 makes 2,000. S3 uses 3.7\% of S2's tokens and 1.8\% of its cost, with a median latency of 0.75\,s per call instead of 3.13\,s.
+
+The improvement has a price, however. S3 changes 22 majority readings that Sudachi had right, so on the natural distribution, where majority readings dominate, its estimated accuracy (74.6\%) is close to Sudachi's (73.9\%) and below S2's (76.0\%), with overlapping intervals.
+Our hypothesis H2 (recover $\geq$80\% of S2's gain with $\leq$30\% of its tokens) therefore holds on the stratified items, where S3 exceeds S2, but not on the natural estimate, where it recovers 32\% of S2's small gain.
+
+\begin{table}[t]
+\centering
+\caption{Pairwise comparisons on Set A (exact McNemar tests; Holm correction over the four comparisons).}
+\label{tab:pairwise}
+\small
+\input{tables/pairwise}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Cost. Set A: measured API usage and latency. Set B: S3's triggers counted with the real pipeline, tokens estimated with the model's tokenizer. USD at gpt-4.1-mini list price (December 2026).}
+\label{tab:cost}
+\small
+\input{tables/cost}
+\end{table}
+
+\subsection{Many minority readings cannot be determined from the text (RQ3)}
+We expected S3's errors to come mainly from trigger misses (H3). They do not: only one of S3's 200 errors is a missed trigger and five are segmentation mismatches (Figure~\ref{fig:errors}).
+The rest are wrong LLM choices, and the largest group (96) are type B minority readings.
+
+Figure~\ref{fig:types} explains why. On type A readings, whose meaning differs from the majority reading, S3 is correct on 44.2\% of items. On type B readings, which mean the same thing, every method stays between 11.9\% and 27.4\%.
+For a type B word such as 昨夜 or 他人 (\textit{tanin} / \textit{hito}, ``other people''), both readings are correct Japanese in the sentence. We conjecture that in Aozora Bunko the choice was usually fixed by the author's own ruby annotation, which the braille transcriber followed but which the corpus removed from the text; we have not verified this (see Section~\ref{sec:conclusion}). Either way, the words alone do not determine the reading, so neither a tool nor an LLM can be expected to recover it.
+Overall accuracy therefore mixes two different things: readings a better method can fix, and readings that no method can determine from the text.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_s3_errors.pdf}
+\caption{Sources of S3's 200 errors on Set A. Missed triggers are rare; most errors are wrong LLM choices on minority readings, above all type B.}
+\label{fig:errors}
+\end{figure}
