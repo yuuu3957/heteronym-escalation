@@ -1,13 +1,12 @@
-# Selective LLM Escalation for Japanese Heteronym Readings
+# 同形異音字的選擇性 LLM 讀音修正
 
-HW3 mini-thesis. How much reading accuracy can be recovered, and at what API cost,
-when an LLM is called **only** for heteronyms (同形異音語) during furigana annotation?
+HW3 迷你論文的實驗程式。研究問題：替日文漢字標註假名時，**只在**遇到同形異音字（同形異音語）才呼叫 LLM，能用多少 API 成本換回多少讀音正確率？
 
-> Work in progress. Sections marked TODO are filled in as the pipeline is completed.
+> 進行中。標示「待補」的部分會隨實驗完成補上。
 
-## Environment
+## 環境
 
-Python 3.10+.
+需要 Python 3.10 以上。
 
 ```bash
 python -m venv .venv
@@ -16,37 +15,45 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-## Data
+## 資料
 
-The corpus is the NDL Lab furigana corpus, Aozora Bunko edition
-([ndl-lab/huriganacorpus-aozora](https://github.com/ndl-lab/huriganacorpus-aozora), "No Copyright").
-Gold readings come from braille transcriptions made for visually impaired readers.
+使用國立國會圖書館 NDL Lab 公開的「振り仮名注釈コーパス（青空文庫コーパス）」
+（[ndl-lab/huriganacorpus-aozora](https://github.com/ndl-lab/huriganacorpus-aozora)，授權標示為 No Copyright）。
+正確讀音來自提供給視障者的點字譯本，不是本研究自行標註。
 
 ```bash
-python scripts/download_data.py      # ~240 MB download, ~1.4 GB unzipped, into data/raw/
+python scripts/download_data.py      # 下載約 240 MB，解壓後約 1.4 GB，放在 data/raw/
 ```
 
-## Pipeline
+## 流程
 
-| Step | Command | Output |
+| 步驟 | 指令 | 產出 |
 |---|---|---|
-| 1. Parse corpus | `python -m src.corpus_build` | `data/interim/sentences.jsonl` |
-| 2. Split works 30/70 (seed 42), count dev readings | `python -m src.split_and_stats` | `data/interim/split.json`, `dev_reading_counts.json` |
-| 3. Heteronym inventory (dev only) | `python -m src.heteronyms` | `data/processed/heteronyms.json` |
-| 4. Evaluation sets (test only) | `python -m src.build_datasets` | `data/processed/set_a.jsonl`, `set_b.jsonl` |
-| 5. Methods, scoring, figures | TODO | TODO |
+| 1. 解析語料庫 | `python -m src.corpus_build` | `data/interim/sentences.jsonl` |
+| 2. 依作品切成 dev 30% / test 70%（種子 42），統計 dev 讀音 | `python -m src.split_and_stats` | `data/interim/split.json`、`dev_reading_counts.json` |
+| 3. 建立同形異音字清單（只用 dev） | `python -m src.heteronyms` | `data/processed/heteronyms.json` |
+| 4. 建立實驗資料（只用 test） | `python -m src.build_datasets` | `data/processed/set_a.jsonl`、`set_b.jsonl` |
+| 5. 執行各方法、評分、產生圖表 | 待補 | 待補 |
 
-`data/processed/` is committed, so steps 1–4 can be skipped when only reproducing the results.
+`data/processed/` 已放進 repo，只想重現實驗結果時可以跳過步驟 1–4。
 
-## Random seeds
+## 實驗資料
 
-All sampling uses seed 42 (`SEED` in each script).
+| 檔案 | 內容 | 用途 |
+|---|---|---|
+| `set_a.jsonl` | 455 題，涵蓋 40 個同形異音字，每種讀音最多 5 句 | 量讀音正確率 |
+| `set_b.jsonl` | 2,000 句隨機抽樣的一般句子 | 量觸發率與 token 成本 |
 
-## Repository layout
+## 隨機種子
+
+所有抽樣都使用種子 42（各腳本中的 `SEED`）。
+
+## 專案結構
 
 ```
-src/        pipeline code
-scripts/    data download
-data/       processed/ is committed; raw/ and interim/ are git-ignored
-paper/      LaTeX source (TODO)
+src/        流程程式
+scripts/    資料下載
+tests/      單元測試（pytest）
+data/       processed/ 放進 repo；raw/ 與 interim/ 不放進 repo
+paper/      LaTeX 論文（待補）
 ```
