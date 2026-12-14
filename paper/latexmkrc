@@ -1,0 +1,2 @@
+# Compile with XeLaTeX (needed for Japanese). Overleaf and latexmk both read this file.
+$pdf_mode = 5;

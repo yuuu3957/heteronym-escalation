@@ -1,6 +1,10 @@
 % Compile with XeLaTeX (needed for Japanese text):  latexmk -xelatex main.tex
 % On Overleaf: Menu -> Compiler -> XeLaTeX.
 \documentclass{article}
+\usepackage{iftex}
+\ifXeTeX\else
+  \errmessage{This paper must be compiled with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX)}
+\fi
 \usepackage{arxiv}
 
 \usepackage{xeCJK}
