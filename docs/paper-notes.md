@@ -5,7 +5,7 @@ AI 依這些回答撰寫英文初稿，作者再過目修改。
 
 ## 大綱
 
-AI 提出各章節的大綱（Introduction、Related Work、Method、Experiments、Limitations、Conclusion、Appendix），作者未提出修改，照大綱撰寫。
+章節結構依照課程規定；AI 先提出各節重點的草案，作者與 AI 討論後確定，並決定內容方向（切入角度、要強調的發現、兩個核心結論）。
 
 ## 觀點 1：用什麼角度帶出問題？
 
